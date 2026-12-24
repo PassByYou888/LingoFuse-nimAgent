@@ -1,1 +1,7 @@
-seed
+temp/
+nimcache/
+*.exe
+*.pdb
+*.obj
+*.ilk
+*.log
