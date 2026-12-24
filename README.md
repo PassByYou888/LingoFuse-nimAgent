@@ -1,11 +1,55 @@
 # LingoFuse-nimAgent
 
+English | [简体中文](README_zh.md)
+
 Official **Nim** client for the unified **Z-AgentHub** LingoFuse JSON protocol. It connects to `ipc:z_agenthub` / `ZAgentHub` and exposes sessions, chat, tools, health, manifest and raw API calls through idiomatic Nim types.
 
 - Language: Nim 2.x (ORC memory model)
 - Transport: LingoFuse IPC through the vendored Nim binding
 - Protocol: Z-AgentHub 1.1.x (22 APIs / 21 tools)
 - Package: no third-party Nimble dependencies
+
+<!-- z-agenthub-language-fit-start -->
+
+## Nim: Python-like authoring with a native-sized footprint
+
+Nim fits the gap between a quick script and a heavy service: readable syntax, native binaries and easy C interop. For Agent work, that makes it a good fit for small tool nodes that must run where a Python runtime is unwelcome.
+
+### Tool need: heavyweight option vs. Nim client
+
+| Tool need | Heavy alternative | Nim client |
+| --- | --- | --- |
+| Small CLI tool | Bundle a runtime | Native binary and IPC |
+| C library access | Hand-written FFI layer | Nim binding and C interop |
+| Edge helper | Container and daemon | Single executable tool |
+
+### What Nim plus Z-AgentHub gives you
+
+- Write a small Nim CLI, worker or service that connects over LingoFuse and exposes native functions as tools with very few moving parts.
+- Keep memory behavior explicit under the ORC model and avoid third-party Nimble dependencies for the client itself.
+- Let the Hub own models, sessions and orchestration, so the Nim side stays a focused tool node rather than an Agent framework.
+
+### From a native command to an Agent decision
+
+```mermaid
+flowchart LR
+    Cmd["CLI or scheduled trigger"] --> Tool["Nim tool executable"]
+    Tool -->|"LingoFuse IPC"| Hub["Z-AgentHub session"]
+    Hub --> Plan["Plan and tool choice"]
+    Plan --> Tool
+    Tool --> Result["Native result"]
+    Result --> Hub
+```
+
+### Where Nim teams normally pay a tax
+
+- Macros and templates are powerful but have a steep learning curve, and examples are uneven across Nim versions.
+- Package management and multi-backend builds can behave differently between C, C++ and JavaScript targets.
+- Small community size means fewer ready-made libraries, so integration code must be chosen carefully.
+
+Z-AgentHub is the reasoning and session layer; this repository is the typed Nim client, vendored binding and probe. The result is a small native tool node that keeps its dependency surface honest.
+
+---
 
 ## Architecture
 

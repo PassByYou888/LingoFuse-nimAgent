@@ -1,11 +1,55 @@
 # LingoFuse-nimAgent
 
+[English](README.md) | 简体中文
+
 **Z-AgentHub** 统一 LingoFuse JSON 协议的官方 **Nim** 客户端。默认连接 `ipc:z_agenthub` / `ZAgentHub`，提供会话、聊天、工具、健康检查、能力清单和原始 API 调用。
 
 - 语言：Nim 2.x（ORC 内存模型）
 - 传输：内置 LingoFuse Nim 绑定，走 IPC
 - 协议：Z-AgentHub 1.1.x（22 APIs / 21 tools）
 - 依赖：不依赖第三方 Nimble 包
+
+<!-- z-agenthub-language-fit-start -->
+
+## Nim：像写 Python 一样写 Agent 工具，交付的却是原生小二进制
+
+Nim 正好补在轻量脚本与重型服务之间：语法易读、产物是原生二进制，还能方便地调 C。用于 Agent 场景，它很适合做部署在不想引入 Python 运行时的小型工具节点。
+
+### 工具需求：重型方案与 Nim 客户端
+
+| 工具需求 | 重型替代 | Nim 客户端 |
+| --- | --- | --- |
+| 小命令行工具 | 带上一整套运行时 | 原生二进制加 IPC |
+| 调用 C 库 | 手写 FFI 封装 | Nim 绑定与 C 互操作 |
+| 边缘辅助程序 | 容器加守护进程 | 单一可执行工具 |
+
+### Nim 加 Z-AgentHub 给你什么
+
+- 写一个小型 Nim CLI、Worker 或服务，通过 LingoFuse 连接并把原生函数暴露为工具，活动部件很少。
+- 在 ORC 内存模型下保持内存行为明确，客户端本身不引入第三方 Nimble 依赖。
+- 模型、会话和编排交给 Hub，Nim 侧专注做工具节点，而不是再写一套 Agent 框架。
+
+### 从原生命令到 Agent 决策
+
+```mermaid
+flowchart LR
+    Cmd["CLI 或定时触发"] --> Tool["Nim 工具可执行文件"]
+    Tool -->|"LingoFuse IPC"| Hub["Z-AgentHub 会话"]
+    Hub --> Plan["规划与选择工具"]
+    Plan --> Tool
+    Tool --> Result["原生执行结果"]
+    Result --> Hub
+```
+
+### Nim 团队通常要交的学费
+
+- 宏和模板很强大，但学习曲线陡，示例在不同 Nim 版本之间也不一致。
+- 包管理以及 C、C++、JavaScript 多后端的编译行为可能有差异。
+- 社区规模小，现成库少，集成代码必须谨慎选择。
+
+Z-AgentHub 是推理与会话层；本仓库是类型化 Nim 客户端、内置绑定和探针。最终得到一个依赖面诚实的小型原生工具节点。
+
+---
 
 ## 架构
 
